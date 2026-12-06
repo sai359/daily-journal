@@ -1,7 +1,7 @@
 {
-  "name": "Daily Journal",
-  "short_name": "Daily",
-  "description": "Sai's daily tracker: major tasks, journal, hours and streaks.",
+  "name": "Teacher",
+  "short_name": "Teacher",
+  "description": "Teacher: reflect on your life areas, track your days, and see where you are heading.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

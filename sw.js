@@ -1,7 +1,7 @@
-// Service worker for the Daily Journal app.
+// Service worker for the Teacher app.
 // Pages: network first (always fresh when online), cached copy when offline.
 // Static assets: cache first. Supabase/API calls are never cached.
-const CACHE = 'daily-journal-v2';
+const CACHE = 'teacher-v3';
 const SHELL = [
   './',
   './index.html',

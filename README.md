@@ -1,4 +1,4 @@
-# Daily Journal
+# Teacher
 
 Private daily tracker — major tasks, journal, hours and streaks. Sign-in required (Supabase Auth + Row Level Security).
 
