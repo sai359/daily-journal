@@ -149,6 +149,19 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 .entry .when{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--sub);display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem}
 .entry .body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 .help{font-size:.82rem;color:var(--sub);margin-top:.9rem}
+
+/* AI summary */
+.summary{border-color:rgba(177,127,255,.35)}
+.summary h2 .tag{color:var(--violet)}
+.md{line-height:1.65;color:#DCE2F2}
+.md h4{font-size:.95rem;font-weight:800;color:var(--violet);margin:1rem 0 .3rem}
+.md h4:first-child{margin-top:0}
+.md ul{padding-left:1.2rem;margin:.2rem 0}
+.md li{margin:.2rem 0}
+.md p{margin:.3rem 0}
+.md strong{color:var(--text)}
+.sumfoot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem;padding-top:.9rem;border-top:1px dashed var(--line)}
+.sumfoot .help{margin-top:0;max-width:640px}
 </style>
 </head>
 <body>
@@ -193,6 +206,14 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
         <input id="nameInput" placeholder="What should we call you?" maxlength="40" required>
         <button class="primary" type="submit">Save</button>
       </form>
+    </div>
+    <div class="card summary c12" id="summaryCard">
+      <h2><span class="tag">✦ Your last 30 days</span><span class="saved" id="sumState"></span></h2>
+      <div class="md" id="sumBody"><div class="empty">No summary yet. Write in a few areas, then let Teacher look back over your month.</div></div>
+      <div class="sumfoot">
+        <div class="help">Written by AI (Claude). Your notes from the last 30 days are sent to Anthropic to write it and aren't used to train models. One new summary per hour.</div>
+        <button class="primary" id="sumBtn" style="background:var(--violet);border-color:var(--violet)">Generate summary</button>
+      </div>
     </div>
     <div class="c12 areas" id="areas"></div>
   </main>
@@ -583,6 +604,47 @@ const AREAS = [
 const areaByKey = Object.fromEntries(AREAS.map(a => [a.key, a]));
 const shortDate = t => new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
+
+// ---------- AI summary ----------
+const escHtml = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderMd(md){
+  const out = []; let inList = false;
+  const inline = t => escHtml(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+  for (const raw of md.split('\n')){
+    const line = raw.trim();
+    const li = /^[-*]\s+(.*)/.exec(line) || /^\d+\.\s+(.*)/.exec(line);
+    if (li){ if (!inList){ out.push('<ul>'); inList = true; } out.push('<li>' + inline(li[1]) + '</li>'); continue; }
+    if (inList){ out.push('</ul>'); inList = false; }
+    const h = /^#{1,6}\s+(.*)/.exec(line);
+    if (h) out.push('<h4>' + inline(h[1]) + '</h4>');
+    else if (line) out.push('<p>' + inline(line) + '</p>');
+  }
+  if (inList) out.push('</ul>');
+  return out.join('');
+}
+function showSummary(row){
+  if (!row) return;
+  $('sumBody').innerHTML = renderMd(row.content);
+  $('sumState').textContent = 'written ' + new Date(row.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+async function loadSummary(){
+  const { data, error } = await sb.from('summaries').select('content,created_at').order('created_at',{ascending:false}).limit(1);
+  if (!error && data[0]) showSummary(data[0]);
+}
+$('sumBtn').onclick = async () => {
+  const b = $('sumBtn'); b.disabled = true; const label = b.textContent; b.textContent = 'Thinking…';
+  $('sumState').textContent = 'reading your last 30 days…';
+  try {
+    const { data, error } = await sb.functions.invoke('summary', { body:{ days:30 } });
+    if (error){
+      let msg = error.message;
+      try { msg = (await error.context.json()).error || msg; } catch {}
+      $('sumState').textContent = msg;
+    } else showSummary(data);
+  } catch (e) { $('sumState').textContent = 'Could not reach the summary service.'; console.error(e); }
+  b.disabled = false; b.textContent = label;
+};
+
 // ---------- routing: #home, #daily, #area/<key> ----------
 let dailyLoaded = false, curArea = null;
 async function route(){
@@ -595,7 +657,7 @@ async function route(){
   $('dateCtrls').classList.toggle('hidden', v !== 'daily');
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.view === (v === 'area' ? 'home' : v)));
   window.scrollTo(0, 0);
-  if (v === 'home') loadHome();
+  if (v === 'home') { loadHome(); loadSummary(); }
   else if (v === 'area') openArea(areaByKey[key]);
   else if (!dailyLoaded) { dailyLoaded = true; setDay(day); }
 }
