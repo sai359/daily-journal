@@ -118,6 +118,37 @@ button.pri{font-family:'Space Mono',monospace;font-size:.65rem;padding:.1rem .5r
 .dot.on{background:var(--teal)}
 .legend{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin-top:1rem;font-size:.8rem}
 .legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+/* nav + views */
+.tabs{display:flex;gap:.25rem}
+.tabs a{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);text-decoration:none;padding:.4rem .7rem;border-radius:8px}
+.tabs a:hover{color:var(--text)}
+.tabs a.on{color:var(--teal);background:rgba(0,255,209,.08)}
+#dateCtrls{display:flex;align-items:center;gap:.4rem}
+
+/* home */
+.hero .namebox{display:flex;gap:.5rem;margin-top:1rem;max-width:420px}
+.hero .namebox input{flex:1;min-width:0}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.1rem}
+.area{cursor:pointer;display:flex;flex-direction:column;gap:.6rem;border-top:3px solid var(--ac);transition:transform .15s,border-color .15s;text-align:left}
+.area:hover,.area:focus-visible{transform:translateY(-3px);outline:none;border-color:var(--ac)}
+.area h3{font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:.55rem}
+.area h3 i{width:10px;height:10px;border-radius:50%;background:var(--ac);display:inline-block}
+.area p{color:#C9D1E6;font-size:.92rem;line-height:1.55;flex:1}
+.area .meta{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--ac);letter-spacing:.06em}
+
+/* area page */
+.back{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--sub);text-decoration:none;letter-spacing:.1em}
+.back:hover{color:var(--teal)}
+.prompts{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
+.prompts button{background:rgba(255,255,255,.04);font-weight:500;font-size:.85rem;border-radius:999px;padding:.35rem .85rem;border-color:var(--line)}
+.prompts button:hover{border-color:var(--ac);color:var(--ac)}
+textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
+.entry{padding:1rem 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:none}
+.entry .when{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--sub);display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem}
+.entry .body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.help{font-size:.82rem;color:var(--sub);margin-top:.9rem}
 </style>
 </head>
 <body>
@@ -136,18 +167,58 @@ button.pri{font-family:'Space Mono',monospace;font-size:.65rem;padding:.1rem .5r
 
 <section id="app" class="hidden">
   <header>
-    <a class="logo" href="./">DAILY</a>
+    <a class="logo" href="#home">DAILY</a>
+    <nav class="tabs">
+      <a href="#home" data-view="home">Home</a>
+      <a href="#daily" data-view="daily">Daily</a>
+    </nav>
     <div class="daynav">
-      <button class="ghost" id="prevDay" title="Previous day">←</button>
-      <input type="date" id="day">
-      <button class="ghost" id="nextDay" title="Next day">→</button>
-      <button class="ghost" id="todayBtn">Today</button>
+      <div id="dateCtrls" class="hidden">
+        <button class="ghost" id="prevDay" title="Previous day">←</button>
+        <input type="date" id="day">
+        <button class="ghost" id="nextDay" title="Next day">→</button>
+        <button class="ghost" id="todayBtn">Today</button>
+      </div>
       <button class="primary hidden" id="installBtn" title="Install as an app">⬇ Install app</button>
       <button class="ghost" id="logout">Sign out</button>
     </div>
   </header>
 
-  <main>
+  <main id="homeView" class="hidden">
+    <div class="card hero c12">
+      <div class="kicker" id="homeKicker">Welcome</div>
+      <h1>What's on your mind?</h1>
+      <div class="focus" id="homeSub">What do you want to explore today? Pick an area and write about yourself. Only you can see what you write here.</div>
+      <form class="namebox hidden" id="nameForm">
+        <input id="nameInput" placeholder="What should we call you?" maxlength="40" required>
+        <button class="primary" type="submit">Save</button>
+      </form>
+    </div>
+    <div class="c12 areas" id="areas"></div>
+  </main>
+
+  <main id="areaView" class="hidden">
+    <div class="card hero c12">
+      <a class="back" href="#home">← ALL AREAS</a>
+      <h1 id="areaTitle" style="margin-top:.6rem"></h1>
+      <div class="focus" id="areaDesc"></div>
+    </div>
+    <div class="card c7">
+      <h2><span>Write</span><span class="saved" id="areaState"></span></h2>
+      <div class="prompts" id="areaPrompts"></div>
+      <form id="areaForm">
+        <textarea id="areaText" placeholder="Write freely. Nobody else will read this." maxlength="20000"></textarea>
+        <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="primary" type="submit">Save entry</button></div>
+      </form>
+      <div class="help hidden" id="areaHelp">If you're struggling or don't feel safe, you don't have to handle it alone. In the UK you can call Samaritans free on 116 123, any time, or NHS 111. In an emergency call 999.</div>
+    </div>
+    <div class="card c5">
+      <h2><span>Past entries</span><span class="saved" id="areaCount"></span></h2>
+      <div id="areaEntries"></div>
+    </div>
+  </main>
+
+  <main id="dailyView" class="hidden">
     <div class="card hero c12">
       <div class="kicker" id="heroKicker">Today</div>
       <h1 id="heroDate"></h1>
@@ -277,14 +348,14 @@ function show(loggedIn){
   if (shown === loggedIn) return; shown = loggedIn;
   $('login').classList.toggle('hidden', loggedIn);
   $('app').classList.toggle('hidden', !loggedIn);
-  if (loggedIn) setDay(day);
+  if (loggedIn) route(); else { $('email').value=''; $('password').value=''; }
 }
 $('loginForm').onsubmit = async e => {
   e.preventDefault(); $('loginErr').textContent = '';
   const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
   if (error) $('loginErr').textContent = error.message;
 };
-$('logout').onclick = () => sb.auth.signOut();
+$('logout').onclick = async () => { await flushJournal(); dailyLoaded = false; await sb.auth.signOut(); location.hash = ''; };
 
 // ---------- day navigation ----------
 $('day').onchange = e => e.target.value && setDay(e.target.value);
@@ -484,6 +555,120 @@ async function refreshSummary(){
       el('span',{className:'pill',textContent:`${+v.toFixed(2)}h · ${Math.round(v/weekHours*100)}%`}))
   ) : [el('li',{className:'empty',style:'background:none'},'Nothing logged this week yet.')]));
 }
+
+// ---------- areas ----------
+const AREAS = [
+  { key:'health', name:'Health', color:'#7CE38B',
+    desc:"Your body is the base everything else runs on. Write about sleep, food, movement, energy and anything that feels off. Small patterns noticed early are much easier to fix than big problems later.",
+    prompts:['How did I sleep this week?','What gave me energy, and what drained it?','One small habit I want to start']},
+  { key:'career', name:'Career', color:'#00FFD1',
+    desc:"Where you are in your work, and where you want to be. Write about wins, setbacks, skills you're building and decisions you're weighing. Reading this back later shows you how far you've actually come.",
+    prompts:['What did I get better at recently?','What is blocking me right now?','Where do I want to be in a year?']},
+  { key:'investments', name:'Investments', color:'#FFB547',
+    desc:"Money decisions are easier when your thinking is written down. Note what you're saving towards, what you bought or sold and why, and what you're unsure about. Reviewing your own reasoning later is how you stop repeating mistakes.",
+    prompts:['What am I saving towards?','A decision I made and why','What do I not understand yet?']},
+  { key:'mental-health', name:'Mental health', color:'#4DA3FF',
+    desc:"How your mind is doing, not just how busy you are. Write about stress, focus, mood and what's been weighing on you. If things stay heavy for a long time, talking to a professional is a sign of strength, not failure.",
+    prompts:['How am I really feeling today?','What has been on my mind the most?','What helps me reset?']},
+  { key:'emotional-support', name:'Emotional support', color:'#F78FD1',
+    desc:"A place to let out what you're feeling, without judgement. Write about what hurt, what helped, and who you can lean on. Putting feelings into words often makes them lighter.",
+    prompts:['Something I need to get off my chest','Who could I talk to about this?','What would I tell a friend in my place?']},
+  { key:'family', name:'Family', color:'#FF6B6B',
+    desc:"The people who shaped you and the ones you're shaping. Write about conversations, worries, plans and moments you want to remember. Relationships grow with attention, and this helps you give it.",
+    prompts:['A moment with family I want to remember','Someone I should call this week','Something I want to do for them']},
+  { key:'spirituality', name:'Spirituality', color:'#B17FFF',
+    desc:"Whatever gives your life meaning: faith, purpose, values or quiet reflection. Write about what you're grateful for, what you believe, and what you're searching for. A few minutes here can steady the rest of your day.",
+    prompts:["Three things I'm grateful for",'What matters most to me right now?','A question I keep coming back to']},
+];
+const areaByKey = Object.fromEntries(AREAS.map(a => [a.key, a]));
+const shortDate = t => new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+// ---------- routing: #home, #daily, #area/<key> ----------
+let dailyLoaded = false, curArea = null;
+async function route(){
+  if (shown !== true) return;
+  const h = location.hash.replace(/^#/, '') || 'home';
+  const [view, key] = h.split('/');
+  const v = view === 'daily' ? 'daily' : (view === 'area' && areaByKey[key]) ? 'area' : 'home';
+  if (v !== 'daily') await flushJournal();
+  ['home','area','daily'].forEach(x => $(x+'View').classList.toggle('hidden', x !== v));
+  $('dateCtrls').classList.toggle('hidden', v !== 'daily');
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.view === (v === 'area' ? 'home' : v)));
+  window.scrollTo(0, 0);
+  if (v === 'home') loadHome();
+  else if (v === 'area') openArea(areaByKey[key]);
+  else if (!dailyLoaded) { dailyLoaded = true; setDay(day); }
+}
+window.addEventListener('hashchange', route);
+
+async function loadHome(){
+  const { data:{ user } } = await sb.auth.getUser();
+  const name = user?.user_metadata?.name;
+  $('nameForm').classList.toggle('hidden', !!name);
+  const { data, error } = await sb.from('area_entries').select('area,created_at').order('created_at', { ascending:false });
+  if (fail(error)) return;
+  const stats = {};
+  data.forEach(r => { const s = stats[r.area] ||= { n:0, last:r.created_at }; s.n++; });
+  const isNew = data.length === 0;
+  $('homeKicker').textContent = name ? (isNew ? `Welcome, ${name}` : `Welcome back, ${name}`) : (isNew ? 'Welcome' : 'Welcome back');
+  $('areas').replaceChildren(...AREAS.map(a => {
+    const st = stats[a.key];
+    const card = el('a', { className:'card area', href:'#area/'+a.key },
+      el('h3', {}, el('i'), a.name),
+      el('p', { textContent:a.desc }),
+      el('div', { className:'meta', textContent: st ? `${st.n} ${st.n === 1 ? 'entry' : 'entries'} · last ${shortDate(st.last)} →` : 'Start writing →' }));
+    card.style.setProperty('--ac', a.color);
+    card.style.textDecoration = 'none'; card.style.color = 'inherit';
+    return card;
+  }));
+}
+$('nameForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('nameInput').value.trim(); if (!name) return;
+  if (fail((await sb.auth.updateUser({ data:{ name } })).error)) return;
+  loadHome();
+};
+
+async function openArea(a){
+  curArea = a;
+  document.querySelectorAll('#areaView .card').forEach(c => c.style.setProperty('--ac', a.color));
+  $('areaView').style.setProperty('--ac', a.color);
+  $('areaTitle').textContent = a.name; $('areaTitle').style.color = a.color;
+  $('areaDesc').textContent = a.desc;
+  $('areaHelp').classList.toggle('hidden', !['mental-health','emotional-support'].includes(a.key));
+  $('areaText').value = ''; $('areaState').textContent = '';
+  $('areaPrompts').replaceChildren(...a.prompts.map(p => {
+    const b = el('button', { type:'button', textContent:p });
+    b.onclick = () => { const t = $('areaText'); t.value = (t.value ? t.value.replace(/\s*$/, '\n\n') : '') + p + '\n'; t.focus(); };
+    return b;
+  }));
+  await loadAreaEntries();
+}
+async function loadAreaEntries(){
+  const a = curArea;
+  const { data, error } = await sb.from('area_entries').select('id,body,created_at').eq('area', a.key).order('created_at', { ascending:false }).limit(100);
+  if (fail(error) || a !== curArea) return;
+  $('areaCount').textContent = data.length ? data.length + (data.length === 1 ? ' entry' : ' entries') : '';
+  $('areaEntries').replaceChildren(...(data.length ? data.map(r => {
+    const del = el('button', { className:'icon', title:'Delete entry', textContent:'✕' });
+    del.onclick = async () => {
+      if (!confirm('Delete this entry? This cannot be undone.')) return;
+      if (!fail((await sb.from('area_entries').delete().eq('id', r.id)).error)) loadAreaEntries();
+    };
+    return el('div', { className:'entry' },
+      el('div', { className:'when' }, el('span', { textContent: new Date(r.created_at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) }), del),
+      el('div', { className:'body', textContent:r.body }));
+  }) : [el('div', { className:'empty', textContent:'Nothing here yet. Your entries will show up here.' })]));
+}
+$('areaForm').onsubmit = async e => {
+  e.preventDefault();
+  const body = $('areaText').value.trim(); if (!body || !curArea) return;
+  $('areaState').textContent = 'saving…';
+  if (fail((await sb.from('area_entries').insert({ area:curArea.key, body })).error)) { $('areaState').textContent = ''; return; }
+  $('areaText').value = '';
+  $('areaState').textContent = 'saved ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  loadAreaEntries();
+};
 
 boot();
 

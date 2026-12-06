@@ -1,7 +1,7 @@
 // Service worker for the Daily Journal app.
 // Pages: network first (always fresh when online), cached copy when offline.
 // Static assets: cache first. Supabase/API calls are never cached.
-const CACHE = 'daily-journal-v1';
+const CACHE = 'daily-journal-v2';
 const SHELL = [
   './',
   './index.html',
