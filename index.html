@@ -162,6 +162,32 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 .md strong{color:var(--text)}
 .sumfoot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem;padding-top:.9rem;border-top:1px dashed var(--line)}
 .sumfoot .help{margin-top:0;max-width:640px}
+
+/* goals */
+.goalbar{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.goalbar select{padding:.4rem .6rem}
+.gform{display:grid;grid-template-columns:2fr 1fr;gap:.6rem}
+.gform textarea{min-height:70px;resize:vertical;grid-column:span 2}
+.gform input.wide{grid-column:span 2}
+.gform .actions{grid-column:span 2;display:flex;justify-content:flex-end}
+@media(max-width:700px){.gform{grid-template-columns:1fr}.gform textarea,.gform input.wide,.gform .actions{grid-column:span 1}}
+.ggroup h3{font-size:.95rem;font-weight:800;margin:1.2rem 0 .6rem;display:flex;align-items:center;gap:.5rem}
+.ggroup h3:first-child{margin-top:0}
+.ggroup h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.goal{background:var(--s2);border-radius:12px;padding:.9rem 1rem;margin-bottom:.6rem;border-left:3px solid var(--ac)}
+.goal.done{opacity:.7}
+.goal.dropped{opacity:.45}
+.goal .top{display:flex;align-items:flex-start;gap:.6rem}
+.goal .t{font-weight:700;font-size:1.02rem;flex:1;overflow-wrap:anywhere}
+.goal.done .t{text-decoration:line-through}
+.goal .why,.goal .ms{font-size:.85rem;color:#C9D1E6;margin-top:.3rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.goal .ms b,.goal .why b{color:var(--sub);font-weight:600;font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;margin-right:.35rem}
+.goal .ctl{display:flex;align-items:center;gap:.7rem;margin-top:.7rem;flex-wrap:wrap}
+.goal .ctl select{padding:.25rem .5rem;font-size:.8rem}
+.goal .ctl input[type=range]{flex:1;min-width:120px;accent-color:var(--ac);padding:0;border:none;background:none}
+.goal .pct{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--ac);width:3rem;text-align:right}
+.homegoals{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.homegoals .big{font-size:1.05rem;font-weight:700}
 </style>
 </head>
 <body>
@@ -183,6 +209,7 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
     <a class="logo" href="#home">TEACHER</a>
     <nav class="tabs">
       <a href="#home" data-view="home">Home</a>
+      <a href="#goals" data-view="goals">Goals</a>
       <a href="#daily" data-view="daily">Daily</a>
     </nav>
     <div class="daynav">
@@ -207,6 +234,10 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
         <button class="primary" type="submit">Save</button>
       </form>
     </div>
+    <a class="card c12 homegoals" href="#goals" style="text-decoration:none;color:inherit;border-color:rgba(255,181,71,.35)">
+      <div><div class="kicker mono amber" style="font-size:.72rem;letter-spacing:.14em" id="hgYear">GOALS</div><div class="big" id="hgText">Set your goals for next year →</div></div>
+      <div class="pill amber" id="hgPill"></div>
+    </a>
     <div class="card summary c12" id="summaryCard">
       <h2><span class="tag">✦ Your last 30 days</span><span class="saved" id="sumState"></span></h2>
       <div class="md" id="sumBody"><div class="empty">No summary yet. Write in a few areas, then let Teacher look back over your month.</div></div>
@@ -236,6 +267,34 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
     <div class="card c5">
       <h2><span>Past entries</span><span class="saved" id="areaCount"></span></h2>
       <div id="areaEntries"></div>
+    </div>
+  </main>
+
+
+  <main id="goalsView" class="hidden">
+    <div class="card hero c12">
+      <div class="kicker">Goals</div>
+      <h1 id="goalsTitle">Goals</h1>
+      <div class="focus">Write down what you want this year to look like. Keep it to a few goals that actually matter, say why, and decide how you'll know you've got there.</div>
+      <div class="goalbar">
+        <label class="mono" style="font-size:.75rem;color:var(--sub)">YEAR</label>
+        <select id="goalYear"></select>
+        <span class="pill" id="goalStats"></span>
+      </div>
+    </div>
+    <div class="card c5">
+      <h2><span>Add a goal</span><span class="saved" id="goalState"></span></h2>
+      <form class="gform" id="goalForm">
+        <input id="gTitle" placeholder="Goal, e.g. Get a backend role in the UK" maxlength="200" required>
+        <select id="gArea"></select>
+        <textarea id="gWhy" placeholder="Why does this matter to you?" maxlength="2000"></textarea>
+        <input class="wide" id="gMeasure" placeholder="How will you measure it? e.g. offer signed by June" maxlength="500">
+        <div class="actions"><button class="primary" type="submit" style="background:var(--amber);border-color:var(--amber)">Add goal</button></div>
+      </form>
+    </div>
+    <div class="card c7">
+      <h2><span id="goalListTitle">Your goals</span></h2>
+      <div class="ggroup" id="goalList"></div>
     </div>
   </main>
 
@@ -645,19 +704,112 @@ $('sumBtn').onclick = async () => {
   b.disabled = false; b.textContent = label;
 };
 
+
+// ---------- goals ----------
+const GOAL_AREAS = [...AREAS.map(a => ({ key:a.key, name:a.name, color:a.color })), { key:'other', name:'Other', color:'#9AA5C0' }];
+const goalArea = k => GOAL_AREAS.find(a => a.key === k) || GOAL_AREAS.at(-1);
+const STATUS = { not_started:'Not started', in_progress:'In progress', done:'Done', dropped:'Dropped' };
+const defaultGoalYear = () => { const d = new Date(); return d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear(); }; // Nov/Dec → plan next year
+let goalYear = defaultGoalYear();
+
+(function initGoalForm(){
+  const y = new Date().getFullYear();
+  $('goalYear').replaceChildren(...[y - 1, y, y + 1, y + 2].map(v => el('option', { value:v, textContent:v })));
+  $('goalYear').value = goalYear;
+  $('goalYear').onchange = e => { goalYear = +e.target.value; loadGoals(); };
+  $('gArea').replaceChildren(...GOAL_AREAS.map(a => el('option', { value:a.key, textContent:a.name })));
+  $('gArea').value = 'career';
+})();
+
+async function loadGoals(){
+  $('goalsTitle').textContent = `Goals for ${goalYear}`;
+  const { data, error } = await sb.from('goals').select('*').eq('year', goalYear).order('created_at');
+  if (fail(error)) return;
+  const active = data.filter(g => g.status !== 'dropped');
+  const done = data.filter(g => g.status === 'done').length;
+  const avg = active.length ? Math.round(active.reduce((t, g) => t + g.progress, 0) / active.length) : 0;
+  $('goalStats').textContent = data.length ? `${done}/${active.length} done · ${avg}% overall` : 'No goals yet';
+  $('goalListTitle').textContent = data.length ? `Your ${goalYear} goals` : 'Your goals';
+  if (!data.length){
+    $('goalList').replaceChildren(el('div', { className:'empty', textContent:`No goals for ${goalYear} yet. Start with one that would make the biggest difference.` }));
+    return;
+  }
+  const groups = GOAL_AREAS.map(a => [a, data.filter(g => g.area === a.key)]).filter(([, gs]) => gs.length);
+  $('goalList').replaceChildren(...groups.flatMap(([a, gs]) => [
+    el('h3', {}, Object.assign(el('i'), { style:`background:${a.color}` }), a.name),
+    ...gs.map(g => goalCard(g, a)),
+  ]));
+}
+
+function goalCard(g, a){
+  const card = el('div', { className:'goal ' + g.status });
+  card.style.setProperty('--ac', a.color);
+  const del = el('button', { className:'icon', title:'Delete goal', textContent:'✕' });
+  del.onclick = async () => {
+    if (!confirm(`Delete "${g.title}"? This cannot be undone.`)) return;
+    if (!fail((await sb.from('goals').delete().eq('id', g.id)).error)) loadGoals();
+  };
+  const status = el('select', {}, ...Object.entries(STATUS).map(([k, v]) => el('option', { value:k, textContent:v })));
+  status.value = g.status;
+  status.onchange = () => saveGoal(g.id, { status: status.value, ...(status.value === 'done' ? { progress:100 } : {}) });
+  const pct = el('span', { className:'pct', textContent:g.progress + '%' });
+  const range = el('input', { type:'range', min:0, max:100, step:5, value:g.progress });
+  range.oninput = () => pct.textContent = range.value + '%';
+  range.onchange = () => {
+    const p = +range.value;
+    const st = p === 100 ? 'done' : (p > 0 && g.status === 'not_started') ? 'in_progress' : g.status;
+    saveGoal(g.id, { progress:p, status:st });
+  };
+  card.append(
+    el('div', { className:'top' }, el('div', { className:'t', textContent:g.title }), del),
+    ...(g.why ? [el('div', { className:'why' }, el('b', { textContent:'Why' }), g.why)] : []),
+    ...(g.measure ? [el('div', { className:'ms' }, el('b', { textContent:'Measure' }), g.measure)] : []),
+    el('div', { className:'ctl' }, status, range, pct));
+  return card;
+}
+
+async function saveGoal(id, patch){
+  if (!fail((await sb.from('goals').update({ ...patch, updated_at:new Date().toISOString() }).eq('id', id)).error)) loadGoals();
+}
+
+$('goalForm').onsubmit = async e => {
+  e.preventDefault();
+  const title = $('gTitle').value.trim(); if (!title) return;
+  const row = { year:goalYear, area:$('gArea').value, title,
+    why:$('gWhy').value.trim() || null, measure:$('gMeasure').value.trim() || null };
+  if (fail((await sb.from('goals').insert(row)).error)) return;
+  ['gTitle','gWhy','gMeasure'].forEach(id => $(id).value = '');
+  $('goalState').textContent = 'added';
+  loadGoals();
+};
+
+async function loadHomeGoals(){
+  const y = defaultGoalYear();
+  const { data, error } = await sb.from('goals').select('status,progress').eq('year', y);
+  if (error) return;
+  const active = data.filter(g => g.status !== 'dropped');
+  $('hgYear').textContent = `${y} GOALS`;
+  if (!active.length){ $('hgText').textContent = `Set your goals for ${y} →`; $('hgPill').textContent = ''; return; }
+  const done = active.filter(g => g.status === 'done').length;
+  const avg = Math.round(active.reduce((t, g) => t + g.progress, 0) / active.length);
+  $('hgText').textContent = `${active.length} ${active.length === 1 ? 'goal' : 'goals'} set for ${y} →`;
+  $('hgPill').textContent = `${done} done · ${avg}%`;
+}
+
 // ---------- routing: #home, #daily, #area/<key> ----------
 let dailyLoaded = false, curArea = null;
 async function route(){
   if (shown !== true) return;
   const h = location.hash.replace(/^#/, '') || 'home';
   const [view, key] = h.split('/');
-  const v = view === 'daily' ? 'daily' : (view === 'area' && areaByKey[key]) ? 'area' : 'home';
+  const v = ['daily','goals'].includes(view) ? view : (view === 'area' && areaByKey[key]) ? 'area' : 'home';
   if (v !== 'daily') await flushJournal();
-  ['home','area','daily'].forEach(x => $(x+'View').classList.toggle('hidden', x !== v));
+  ['home','area','goals','daily'].forEach(x => $(x+'View').classList.toggle('hidden', x !== v));
   $('dateCtrls').classList.toggle('hidden', v !== 'daily');
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.view === (v === 'area' ? 'home' : v)));
   window.scrollTo(0, 0);
-  if (v === 'home') { loadHome(); loadSummary(); }
+  if (v === 'home') { loadHome(); loadSummary(); loadHomeGoals(); }
+  else if (v === 'goals') loadGoals();
   else if (v === 'area') openArea(areaByKey[key]);
   else if (!dailyLoaded) { dailyLoaded = true; setDay(day); }
 }
