@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Teacher">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Caveat:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#080C14;--s1:rgba(15,20,32,.72);--s2:rgba(30,39,64,.55);--s3:rgba(42,54,86,.7);
@@ -188,6 +188,92 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
 .goal .pct{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--ac);width:3rem;text-align:right}
 .homegoals{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .homegoals .big{font-size:1.05rem;font-weight:700}
+
+/* ---------- notebook ---------- */
+.book-wrap{grid-column:span 12;display:flex;justify-content:center;padding:1rem 0 2rem}
+.book{--ac:#00FFD1;--paper:#F7F1E3;--ink:#2B2A33;--line:rgba(70,100,150,.22);
+  position:relative;width:min(1000px,100%);height:640px;perspective:2400px;
+  transition:transform 1s cubic-bezier(.25,.8,.25,1);transform:translateX(-25%)}
+.book.open{transform:translateX(0)}
+
+/* the two inside pages */
+.spread{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;border-radius:6px 14px 14px 6px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.page{position:relative;background:var(--paper);color:var(--ink);padding:2.2rem 2rem 1.6rem 3.4rem;overflow:hidden;display:flex;flex-direction:column;
+  background-image:linear-gradient(90deg,transparent 2.6rem,rgba(220,80,80,.35) 2.6rem,rgba(220,80,80,.35) calc(2.6rem + 1px),transparent calc(2.6rem + 1px)),
+    repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);
+  background-position:0 0,0 8px}
+.page.left{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 30px -18px rgba(0,0,0,.35)}
+.page.right{border-radius:0 14px 14px 0;box-shadow:inset 18px 0 30px -18px rgba(0,0,0,.35),6px 0 0 -1px #E8E0CC,10px 0 0 -2px #DCD3BD}
+.book:not(.opened) .page.left{visibility:hidden}
+.book:not(.open) .spread{box-shadow:none}
+.page h3{font-family:'Caveat',cursive;font-size:2rem;font-weight:700;line-height:32px;color:var(--ink);margin-bottom:.2rem;display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.page h3 small{font-family:'Space Mono',monospace;font-size:.65rem;font-weight:400;color:#7A7468;letter-spacing:.08em}
+.page .scroll{flex:1;overflow-y:auto;margin-right:-.8rem;padding-right:.8rem}
+.page .scroll::-webkit-scrollbar{width:6px}.page .scroll::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:3px}
+.page .entry{border-bottom:none;padding:0 0 32px}
+.page .entry .when{font-family:'Space Mono',monospace;font-size:.68rem;color:#7A7468;height:32px;line-height:32px;margin:0}
+.page .entry .body{font-family:'Caveat',cursive;font-size:1.45rem;line-height:32px;color:var(--ink)}
+.page .entry button.icon{color:#A39A88}.page .entry button.icon:hover{color:#C0392B}
+.page .empty{font-family:'Caveat',cursive;font-size:1.4rem;line-height:32px;color:#8A8274}
+.page .prompts{margin-bottom:0;min-height:32px;align-items:center;gap:.4rem}
+.page .prompts button{background:transparent;border:1px dashed rgba(43,42,51,.3);color:#5A5648;font-size:.78rem;padding:.15rem .6rem;line-height:1.4}
+.page .prompts button:hover{border-color:var(--ac);color:var(--ink);background:rgba(255,255,255,.4)}
+.page form{flex:1;display:flex;flex-direction:column;min-height:0}
+.page textarea#areaText{flex:1;width:100%;min-height:0;resize:none;background:transparent;border:none;border-radius:0;padding:0;margin-top:0;
+  font-family:'Caveat',cursive;font-size:1.55rem;line-height:32px;color:var(--ink)}
+.page textarea#areaText::placeholder{color:#A39A88}
+.page textarea#areaText:focus{border:none}
+.page .foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;min-height:40px;margin-top:.4rem}
+.page .foot .saved{color:#7A7468}
+.page .foot button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-size:.85rem}
+.page .help{color:#6A6456;font-size:.78rem;line-height:1.4;margin-top:.5rem}
+
+/* the cover (hinged on its left edge, sits over the right page) */
+.cover{position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;
+  transition:transform 1.1s cubic-bezier(.25,.8,.25,1);z-index:3;cursor:pointer}
+.book.open .cover{transform:rotateY(-180deg);cursor:default}
+.book.opened .cover{visibility:hidden}
+.cover .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px 14px 14px 6px}
+.cover .front{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2.5rem;color:#F4EBD6;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.15) 22px,rgba(255,255,255,.06) 24px,transparent 30px),
+    radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.14),transparent 60%),
+    repeating-linear-gradient(45deg,rgba(0,0,0,.04) 0 2px,transparent 2px 4px),
+    linear-gradient(160deg,color-mix(in srgb,var(--ac) 55%,#1a1a24),color-mix(in srgb,var(--ac) 25%,#0b0b12));
+  box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08),5px 0 0 -1px #E8E0CC,9px 0 0 -2px #DCD3BD,13px 0 0 -3px #CFC5AC}
+.cover .front::after{content:'';position:absolute;top:0;bottom:0;right:2.2rem;width:14px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.35));box-shadow:0 0 6px rgba(0,0,0,.35)}
+.cover .label{border:1px solid rgba(244,235,214,.55);padding:1.6rem 2.2rem;border-radius:4px;background:rgba(0,0,0,.12);max-width:85%}
+.cover .label .k{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.cover .label .n{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(2rem,4vw,2.8rem);line-height:1.05;margin:.6rem 0}
+.cover .label .o{font-family:'Caveat',cursive;font-size:1.4rem;opacity:.9}
+.cover .hint{position:absolute;bottom:2rem;left:0;right:0;font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.2em;opacity:.7;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.cover:not(.locked):hover .front{filter:brightness(1.07)}
+.cover .back{transform:rotateY(180deg);background:var(--paper);border-radius:14px 6px 6px 14px;
+  background-image:linear-gradient(90deg,rgba(0,0,0,.05),transparent 30%),repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);
+  box-shadow:inset -18px 0 30px -18px rgba(0,0,0,.35)}
+
+/* ribbon to close */
+.ribbon{position:absolute;top:-6px;right:3rem;width:30px;height:84px;background:var(--ac);border:none;border-radius:0;padding:0;z-index:4;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);opacity:0;pointer-events:none;transition:opacity .4s .6s, height .2s;
+  filter:saturate(.8) brightness(.85)}
+.book.opened .ribbon{opacity:1;pointer-events:auto}
+.ribbon:hover{height:94px}
+
+@media(max-width:760px){
+  .book{height:auto;min-height:560px;transform:none}
+  .book.open{transform:none}
+  .spread{position:relative;grid-template-columns:1fr;border-radius:6px 14px 14px 6px}
+  .page{min-height:540px;border-radius:6px 14px 14px 6px!important;padding-left:3rem}
+  .page.left{order:2;min-height:0;max-height:none}
+  .page.right{order:1}
+  .book:not(.opened) .spread{visibility:hidden;height:560px}
+  .book:not(.opened) .page.left{display:none}
+  .cover{width:100%;height:560px}
+}
+@media (prefers-reduced-motion: reduce){.book,.cover{transition:none}}
 </style>
 </head>
 <body>
@@ -255,18 +341,36 @@ textarea#areaText{width:100%;min-height:200px;resize:vertical;line-height:1.6}
       <h1 id="areaTitle" style="margin-top:.6rem"></h1>
       <div class="focus" id="areaDesc"></div>
     </div>
-    <div class="card c7">
-      <h2><span>Write</span><span class="saved" id="areaState"></span></h2>
-      <div class="prompts" id="areaPrompts"></div>
-      <form id="areaForm">
-        <textarea id="areaText" placeholder="Write freely. Nobody else will read this." maxlength="20000"></textarea>
-        <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="primary" type="submit">Save entry</button></div>
-      </form>
-      <div class="help hidden" id="areaHelp">If you're struggling or don't feel safe, you don't have to handle it alone. In the UK you can call Samaritans free on 116 123, any time, or NHS 111. In an emergency call 999.</div>
-    </div>
-    <div class="card c5">
-      <h2><span>Past entries</span><span class="saved" id="areaCount"></span></h2>
-      <div id="areaEntries"></div>
+    <div class="book-wrap">
+      <div class="book" id="book">
+        <div class="spread">
+          <section class="page left">
+            <h3><span>Past entries</span><small id="areaCount"></small></h3>
+            <div class="scroll" id="areaEntries"></div>
+          </section>
+          <section class="page right">
+            <h3><span id="pageDate"></span><small id="areaState"></small></h3>
+            <div class="prompts" id="areaPrompts"></div>
+            <form id="areaForm">
+              <textarea id="areaText" placeholder="Dear diary..." maxlength="20000"></textarea>
+              <div class="foot"><span class="saved"></span><button class="primary" type="submit">Save entry</button></div>
+            </form>
+            <div class="help hidden" id="areaHelp">If you're struggling or don't feel safe, you don't have to handle it alone. In the UK you can call Samaritans free on 116 123, any time, or NHS 111. In an emergency call 999.</div>
+          </section>
+        </div>
+        <div class="cover" id="cover" role="button" tabindex="0" aria-label="Open journal">
+          <div class="face front">
+            <div class="label">
+              <div class="k">Journal</div>
+              <div class="n" id="coverTitle"></div>
+              <div class="o" id="coverOwner"></div>
+            </div>
+            <div class="hint">TAP TO OPEN</div>
+          </div>
+          <div class="face back"></div>
+        </div>
+        <button class="ribbon" id="ribbon" type="button" title="Close journal" aria-label="Close journal"></button>
+      </div>
     </div>
   </main>
 
@@ -840,21 +944,44 @@ $('nameForm').onsubmit = async e => {
   e.preventDefault();
   const name = $('nameInput').value.trim(); if (!name) return;
   if (fail((await sb.auth.updateUser({ data:{ name } })).error)) return;
+  ownerName = null;
   loadHome();
 };
 
+// ---------- notebook open / close ----------
+function openBook(){
+  const b = $('book'); if (b.classList.contains('open')) return;
+  b.classList.add('open');
+  const done = () => { if (b.classList.contains('open')) { b.classList.add('opened'); $('areaText').focus({ preventScroll:true }); } };
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? done() : setTimeout(done, 1050);
+}
+function closeBook(){
+  const b = $('book');
+  b.classList.remove('opened');
+  requestAnimationFrame(() => b.classList.remove('open'));
+}
+$('cover').onclick = openBook;
+$('cover').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(); } };
+$('ribbon').onclick = async () => { if ($('areaText').value.trim() && !confirm('You have unsaved writing. Close the journal anyway?')) return; closeBook(); };
+
+let ownerName = null;
 async function openArea(a){
   curArea = a;
-  document.querySelectorAll('#areaView .card').forEach(c => c.style.setProperty('--ac', a.color));
+  const b = $('book'); b.classList.remove('open','opened');
+  b.style.setProperty('--ac', a.color);
   $('areaView').style.setProperty('--ac', a.color);
   $('areaTitle').textContent = a.name; $('areaTitle').style.color = a.color;
   $('areaDesc').textContent = a.desc;
+  $('coverTitle').textContent = a.name;
+  if (ownerName === null) { const { data:{ user } } = await sb.auth.getUser(); ownerName = user?.user_metadata?.name || ''; }
+  $('coverOwner').textContent = ownerName ? `${ownerName}'s private journal` : 'Private journal';
+  $('pageDate').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   $('areaHelp').classList.toggle('hidden', !['mental-health','emotional-support'].includes(a.key));
   $('areaText').value = ''; $('areaState').textContent = '';
   $('areaPrompts').replaceChildren(...a.prompts.map(p => {
-    const b = el('button', { type:'button', textContent:p });
-    b.onclick = () => { const t = $('areaText'); t.value = (t.value ? t.value.replace(/\s*$/, '\n\n') : '') + p + '\n'; t.focus(); };
-    return b;
+    const btn = el('button', { type:'button', textContent:p });
+    btn.onclick = () => { const t = $('areaText'); t.value = (t.value ? t.value.replace(/\s*$/, '\n\n') : '') + p + '\n'; t.focus(); };
+    return btn;
   }));
   await loadAreaEntries();
 }
@@ -870,9 +997,9 @@ async function loadAreaEntries(){
       if (!fail((await sb.from('area_entries').delete().eq('id', r.id)).error)) loadAreaEntries();
     };
     return el('div', { className:'entry' },
-      el('div', { className:'when' }, el('span', { textContent: new Date(r.created_at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) }), del),
+      el('div', { className:'when' }, el('span', { textContent: new Date(r.created_at).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).toUpperCase() }), del),
       el('div', { className:'body', textContent:r.body }));
-  }) : [el('div', { className:'empty', textContent:'Nothing here yet. Your entries will show up here.' })]));
+  }) : [el('div', { className:'empty', textContent:'Blank so far. Your first page is waiting on the right.' })]));
 }
 $('areaForm').onsubmit = async e => {
   e.preventDefault();
